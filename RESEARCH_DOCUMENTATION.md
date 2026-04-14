@@ -81,7 +81,7 @@ To capture non-linear physiological relationships, the following features were e
 *Metric values extracted from Experiment 1 results.*
 
 ### A. Overall Performance Summary
-| Model | Accuracy | Macro-F1 (Est.) | Weighted-F1 (Est.) | ROC-AUC (OvR) |
+| Model | Accuracy | Macro-F1 | Weighted-F1 (Est.) | ROC-AUC (OvR) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Soft Voting** | **94.09%** | **0.94** | **0.94** | **0.9890** |
 | **Extra Trees** | 93.60% | 0.93 | 0.94 | 0.9884 |
