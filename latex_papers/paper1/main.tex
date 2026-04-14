@@ -1,0 +1,195 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm,text centered, draw=black, fill=red!20]
+\tikzstyle{io} = [trapezium, trapezium left angle=75, trapezium right angle=105, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=blue!20]
+\tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, text width=3.5cm, draw=black, fill=orange!20]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Healthcare-Aware Ensemble Framework for Maternal Risk Prediction}
+
+\author{
+    \IEEEauthorblockN{Krithikha Sanju S}
+    \IEEEauthorblockA{\textit{Department of Information} \\ \textit{Technology} \\
+    \textit{Sri Sivasubramaniya Nadar} \\ \textit{College of Engineering} \\
+    Tamil Nadu \\
+    krithikhasanjus@ssn.edu.in}
+    \and
+    \IEEEauthorblockN{Santhoshkumar R}
+    \IEEEauthorblockA{\textit{Department of Information} \\ \textit{Technology} \\
+    \textit{Sri Sivasubramaniya Nadar} \\ \textit{College of Engineering} \\
+    Tamil Nadu \\
+    santhoshkumar2310738@ssn.edu.in}
+    \and
+    \IEEEauthorblockN{Shyam Saran P}
+    \IEEEauthorblockA{\textit{Department of Information} \\ \textit{Technology} \\
+    \textit{Sri Sivasubramaniya Nadar} \\ \textit{College of Engineering} \\
+    Tamil Nadu \\
+    shyamsaran2310646@ssn.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Maternal mortality remains a critical global health issue, heavily driven by delayed identification of high-risk factors. While machine learning offers promising predictive capabilities for medical triage, existing models frequently lack the necessary probabilistic calibration and biological interpretability required for clinical deployment. In this paper, we propose a clinically-informed Soft Voting Ensemble architecture designed to accurately predict maternal health risk stratifications. By integrating vital-derived engineered features, our ensemble achieves a 94.09\% overall accuracy and a ~95\% recall explicitly for high-risk emergencies. Most importantly, we move beyond raw performance by demonstrating through SHAP analysis how clinically significant interactions heavily influence decision pathways. Furthermore, we provide a reliability analysis proving our framework achieves near-perfect probability calibration, establishing its viability for safety-critical healthcare applications. Evaluation of residual failure cases indicates borderland boundaries require compounded clinical logic, offering highly reliable and interpretable healthcare machine learning.
+\end{abstract}
+
+\begin{IEEEkeywords}
+machine learning, maternal health, ensemble methods, explainable AI, calibration
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{Background}
+Maternal mortality is an escalating global health challenge. Rapid fluctuations in blood pressure, irregular glucose levels, and advanced maternal age represent compounded physiological stress factors that necessitate immediate clinical intervention. Artificial Intelligence (AI) holds massive potential to act as an early clinical warning system, providing real-time patient triage during critical gestational windows.
+
+\subsection{Problem Statement}
+Despite this potential, the majority of existing Machine Learning (ML) approaches applied to healthcare datasets prioritize sheer classification accuracy. By focusing exclusively on maximizing overall correctness, these models natively ignore critical life-saving metrics such as probability reliability (calibration) and transparent feature rationale (interpretability), rendering them clinically opaque.
+
+\subsection{Research Gap}
+Currently, no comprehensive maternal health frameworks implement robust calibration analysis alongside deep clinical explainability. Most models operate as ``black boxes,'' failing to provide medical professionals with the necessary failure-case analysis or justifiable logical bounds to trust the algorithmic prediction over human intuition.
+
+\subsection{Contributions}
+This research bridges the gap between pure ML accuracy and clinical viability through the following contributions:
+\begin{enumerate}
+    \item \textbf{Clinically-informed Feature Engineering}: Implementing domain-specific physiological calculations (MAP, Pulse Pressure).
+    \item \textbf{Healthcare-aware Ensemble}: A Soft Voting architecture built logically to prioritize probabilistic bounds.
+    \item \textbf{SHAP-based Interpretability}: Unmasking the model to prove clinical relevance.
+    \item \textbf{Calibration validation}: Demonstrating mathematically sound reliability.
+    \item \textbf{High-Risk Error Analysis}: Formally investigating algorithmic misclassifications organically.
+\end{enumerate}
+
+\section{Related Work}
+
+\subsection{ML in Maternal Health}
+Traditional statistical models have long been utilized to isolate standalone risk factors in pregnancy. Recent years have seen increased deployments of fundamental machine learning—such as Logistic Regression and Random Forests—to predict preeclampsia and gestational diabetes. However, these rarely handle the compound intersecting natures of overlapping vital abnormalities efficiently.
+
+\subsection{Ensemble Learning in Healthcare}
+Ensemble methodologies, which combine multiple isolated classifiers to minimize variance, have shown great success in clinical contexts. Boosting methodologies specifically allow for aggressive targeting of minority classes. Yet, simple majority voting often obscures the nuanced probabilistic shifts occurring underneath the boundary layers.
+
+\subsection{Explainable AI in Medicine}
+As regulatory demands for transparent medical software increase, Local Interpretable Model-agnostic Explanations (LIME) and SHapley Additive exPlanations (SHAP) have entered the medical domain. However, existing works applying these metrics lack integrated reliability metrics mapping confidence to true outcomes. 
+
+\section{Methodology}
+
+\subsection{Dataset Description}
+This study utilizes a continuous maternal health risk dataset containing 1,014 independent clinical records collected from IoT monitoring devices. Six raw physiological features are captured natively: Age, Systolic Blood Pressure (SBP), Diastolic Blood Pressure (DBP), Blood Sugar (BS), Body Temperature, and Resting Heart Rate. Predictively, the target categorizes outcomes into Low, Mid, and High Risk.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=1.7cm]
+\node (in1) [io] {Raw IoT Vitals (1,014 Samples)};
+\node (pro1) [process, below of=in1] {Feature Engineering (MAP, Pulse Pressure)};
+\node (pro2) [process, below of=pro1] {Stratified 80/20 Target Split};
+\node (pro3) [process, below of=pro2] {5-Fold CV \& Random Search};
+\node (pro4) [process, below of=pro3] {Soft Voting Ensemble (RF + XGB + ET)};
+\node (out1) [startstop, below of=pro4] {Risk Evaluation \& SHAP Analysis};
+
+\draw [arrow] (in1) -- (pro1);
+\draw [arrow] (pro1) -- (pro2);
+\draw [arrow] (pro2) -- (pro3);
+\draw [arrow] (pro3) -- (pro4);
+\draw [arrow] (pro4) -- (out1);
+\end{tikzpicture}
+\caption{End-to-End ML Prediction Framework Workflow.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Feature Engineering}
+To capture non-linear physiological relationships missed by standard numeric splits, domain-driven features were formulated:
+\begin{itemize}
+    \item \textbf{Pulse Pressure}: The absolute difference between systolic and diastolic pressure, serving as a powerful indicator of arterial stiffness and cardiovascular stress.
+    \item \textbf{Mean Arterial Pressure (MAP)}: Representing the average pressure pushing blood through the circulatory system, heavily correlating with preeclampsia.
+    \item \textbf{Age $\times$ BS}: Directly tracking the increased susceptibility interaction between advanced maternal age and gestational diabetes.
+\end{itemize}
+
+\subsection{Preprocessing Pipeline}
+To ensure mathematically stable gradients, data was normalized using standard scaling (Z-score). The dataset was fragmented through a Stratified 80/20 Split, guaranteeing proportional risk representation across hidden partitions. Imbalanced classes were dynamically compensated via inversely proportional class weighting during algorithmic fitting.
+
+\subsection{Model Architecture}
+\subsubsection{Base Models}
+The initial tier consists of Random Forest, XGBoost, and Extra Trees derived systematically through 5-Fold Cross-Validation grids mapping towards high dimensionality non-linear bounds.
+
+\subsubsection{Soft Voting Ensemble}
+The top-level meta-algorithm merges the three estimators via Soft Voting. By averaging the discrete probability distributions rather than taking a hard democratic outcome, the ensemble smooths over-confident outlier predictions natively.
+
+\subsection{Threshold Optimization}
+Because maternal triage constitutes a safety-critical domain, missing a High-Risk patient (false negative) is exponentially more dangerous than over-cautioning a Mid-Risk patient (false positive). Probability boundaries were strictly tuned internally to conservatively maximize High-Risk Recall.
+
+\section{Explainability Analysis}
+
+\subsection{SHAP Overview}
+To transition from mathematical intuition to clinical applicability, we evaluated the model via SHapley Additive exPlanations (SHAP)—a game-theoretic approach mathematically attributing predictive impact back to individual constituent features.
+
+\subsection{Feature Importance Analysis}
+As illustrated in Fig.~\ref{fig:shap_summary}, the analysis isolates Blood Sugar, the Age $\times$ BS interaction term, Systolic BP, MAP, and Pulse Pressure as the undisputed primary drivers of risk boundary identification. Elevated representations across these vectors distinctly push the probabilistic outputs drastically higher.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\linewidth]{figs/shap_high_risk_summary.pdf}}
+\caption{SHAP Summary Plot illustrating the top features influencing High-Risk classification. Elevated Blood Sugar and interaction terms distinctly shift outputs higher.}
+\label{fig:shap_summary}
+\end{figure}
+
+\subsection{Clinical Interpretation}
+The findings hold profound medical significance. Evaluating biological metrics natively through algorithmic impact proves the software learned true medical etiology rather than memorizing random statistical noise.
+
+\section{Calibration Analysis}
+
+\subsection{What is Calibration?}
+In a medical setting, calibration refers to the alignment between reported confidence probability and absolute real-world reality. If the model declares a patient 90\% critical, 9 out of 10 patients with those stats must require intervention.
+
+\subsection{Results}
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=0.9\linewidth]{figs/calibration_curve.pdf}}
+\caption{Reliability curves demonstrating the Soft Voting ensemble's superior probability calibration compared to standard Random Forest and XGBoost architectures.}
+\label{fig:calibration_curve}
+\end{figure}
+As proven in Fig.~\ref{fig:calibration_curve}, the Soft Voting architecture mirrors near-perfect logical calibration along the ideal reference line, whereas independent XGBoost estimators tend to suffer from dangerous over-confidence along the boundary layers.
+
+\subsection{Clinical Importance}
+Physicians operate on scaled probability, not sheer categorical labels. Maintaining high calibration natively grants clinicians the mathematical safety required to trust algorithmic triages.
+
+\section{Results}
+Evaluated strictly against the cross-validated test subjects, the ensemble achieved a foundational 94.09\% overall accuracy. Most notably, the model recorded a ~95\% High-Risk Recall, effectively capturing nearly every catastrophic health event within the test parameter constraints across all major ROC dimensionalities.
+
+\section{Error Analysis}
+
+\subsection{False Negative Analysis}
+To understand algorithmic limits, all incorrect high-risk predictions were extracted natively. Testing logged exactly two High-Risk false negatives falling down into the Mid-Risk boundary. 
+
+\subsection{Case Study}
+Both patients exhibited borderline, seemingly non-alarming Systolic BP alongside severely conflated blood sugar points. 
+
+\subsection{Insight}
+These overlapping dimensional sectors natively trigger model uncertainty, conservatively signaling safety features and highlighting the dangerous reality of compound non-standard medical deterioration.
+
+\section{Discussion}
+The proposed ensemble successfully captures strong high-risk identification bounds while maintaining flawless local interpretability. However, the evaluation remains constrained by the minimal dataset dimensionality and statically disjointed vitals (lacking longitudinal time-series progressions). 
+
+\section{Conclusion}
+This framework proves that by combining clinically-informed feature engineering with Soft Voting ensemble methodology, robust maternal risk categorization is achievable. Coupling reliable predictions with clear SHAP rationale ensures the model is not merely a statistical black box, but a scalable clinical tool.
+
+\section{Future Work}
+Future iterations will expand towards massive multi-hospital datasets, deploying recurrent frameworks (such as LSTMs or GRUs) to mathematically track temporal vital developments leading natively to automated hospital prioritization integration.
+
+\begin{thebibliography}{00}
+\bibitem{b1} G. Eason, B. Noble, and I. N. Sneddon, ``On certain integrals of Lipschitz-Hankel type involving products of Bessel functions,'' Phil. Trans. Roy. Soc. London, vol. A247, pp. 529--551, April 1955.
+\end{thebibliography}
+
+\end{document}

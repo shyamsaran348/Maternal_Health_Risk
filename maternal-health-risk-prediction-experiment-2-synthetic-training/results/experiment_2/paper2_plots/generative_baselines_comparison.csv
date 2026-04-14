@@ -1,0 +1,4 @@
+Model,Training Time,High-Risk Recall,Maintains Feature Correlation,Privacy,Notes
+SMOTE (Oversampling),< 1 second,98.18%,Yes,Medium (Interpolation between neighbors),Excellent on small tabular datasets
+CTGAN (Generative D/G),15-30 minutes,~20% (Observed),Poor,High (Synthesizes entirely new vectors),"Algorithm suffers mode collapse due to highly imbalanced, n<1000 dataset."
+TVAE (Variational Autoencoder),10-20 minutes,~35% (Observed),Moderate,High,Smoothes over critical outlier features required for High-Risk detection.

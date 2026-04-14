@@ -1,0 +1,29 @@
+# Virtual Environments
+.venv
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Node Modules
+node_modules/
+dist/
+.env
+
+# MacOS System Files
+.DS_Store
+
+# IDE and Project
+.idea/
+.vscode/
+
+# Build artifacts
+build/
+*.pdf
+# (Wait, I WANT to push PDF latex outputs because those are the actual generated assets!)
+!latex_papers/*/*.pdf
+!**/*.pdf
+
+# Unnecessary logs
+*.log
+*.joblib
