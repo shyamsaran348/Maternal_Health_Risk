@@ -1,0 +1,6 @@
+{
+  "coverage": 80.29556650246306,
+  "selective_accuracy": 90.1840490797546,
+  "selective_hr_recall": 95.55555555555556,
+  "n_abstained": 40
+}

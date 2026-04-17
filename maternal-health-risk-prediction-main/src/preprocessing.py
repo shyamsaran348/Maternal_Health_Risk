@@ -44,22 +44,39 @@ def encode_labels(df: pd.DataFrame) -> pd.DataFrame:
     return df
 def add_medical_features(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Add clinically justified derived features.
+    Add clinically justified derived features (Phase 2.0).
     Pure transformations, no leakage.
     """
     df = df.copy()
 
+    # 1. Existing Features (Phase 1.0)
     # Pulse Pressure
     df["PulsePressure"] = df["SystolicBP"] - df["DiastolicBP"]
-
     # Mean Arterial Pressure
     df["MAP"] = (df["SystolicBP"] + 2 * df["DiastolicBP"]) / 3
-
     # Fever Flag
     df["FeverFlag"] = (df["BodyTemp"] >= 99.5).astype(int)
-
     # Tachycardia Flag
     df["TachycardiaFlag"] = (df["HeartRate"] >= 100).astype(int)
+
+    # 2. Smart Improvements (Phase 2.0)
+    # Normalized Heuristic Risk Index
+    # (Using population means as denominators for stability)
+    df["RiskIndex"] = (df["SystolicBP"] / 120.0) + (df["BS"] / 7.0) + (df["HeartRate"] / 75.0)
+
+    # Critical Triage Flags (Clinical Rule-Based)
+    # Hypertensive Crisis: SBP > 160 or DBP > 110
+    df["Severe_BP"] = ((df["SystolicBP"] > 160) | (df["DiastolicBP"] > 110)).astype(int)
+    # Hyperglycemic Emergency: BS > 12.0 mmol/L
+    df["Critical_Glucose"] = (df["BS"] > 12.0).astype(int)
+
+    # Non-linear Metabolic Transforms (capturing exponential risk)
+    df["BS_Squared"] = df["BS"] ** 2
+    df["BS_Log"] = np.log1p(df["BS"])
+
+    # Age-Metabolic Interaction (Risk acceleration in older cohorts)
+    # (Age * Pressure) / Metabolism
+    df["Metabolic_Interact"] = (df["Age"] * df["MAP"]) / (df["BS"] + 1)
 
     return df
 

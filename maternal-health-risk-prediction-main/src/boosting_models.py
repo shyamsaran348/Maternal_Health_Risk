@@ -1,76 +1,83 @@
-# src/boosting_models.py
-
 import numpy as np
+import optuna
 from typing import Dict
-
 from xgboost import XGBClassifier
-from sklearn.model_selection import GridSearchCV, StratifiedKFold
-
+from catboost import CatBoostClassifier
+from lightgbm import LGBMClassifier
+from sklearn.model_selection import StratifiedKFold, cross_val_score
 from src.metrics import evaluate_model
+from src.config import RANDOM_STATE
 
+def train_xgboost(X_train: np.ndarray, y_train: np.ndarray, X_test: np.ndarray, y_test: np.ndarray) -> Dict:
+    """Train XGBoost with Optuna tuning."""
+    def objective(trial):
+        params = {
+            "n_estimators": trial.suggest_int("n_estimators", 50, 300),
+            "max_depth": trial.suggest_int("max_depth", 3, 7),
+            "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2, log=True),
+            "subsample": trial.suggest_float("subsample", 0.6, 1.0),
+            "colsample_bytree": trial.suggest_float("colsample_bytree", 0.6, 1.0),
+            "random_state": RANDOM_STATE,
+            "use_label_encoder": False,
+            "eval_metric": "mlogloss"
+        }
+        clf = XGBClassifier(**params)
+        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+        return cross_val_score(clf, X_train, y_train, cv=cv, scoring='accuracy').mean()
 
-def train_xgboost(
-    X_train: np.ndarray,
-    y_train: np.ndarray,
-    X_test: np.ndarray,
-    y_test: np.ndarray
-) -> Dict:
-    """
-    Train and evaluate XGBoost with controlled hyperparameter tuning.
+    study = optuna.create_study(direction="maximize")
+    study.optimize(objective, n_trials=20)
+    
+    best_clf = XGBClassifier(**study.best_params, random_state=RANDOM_STATE, use_label_encoder=False, eval_metric="mlogloss")
+    best_clf.fit(X_train, y_train)
+    
+    metrics = evaluate_model(best_clf, X_test, y_test, model_name="XGBoost (Optuna)")
+    return {"model": best_clf, "best_params": study.best_params, "metrics": metrics}
 
-    Returns
-    -------
-    dict
-        Trained model, metrics, and feature importance.
-    """
-    param_grid = {
-        "n_estimators": [100, 200],
-        "max_depth": [3, 5],
-        "learning_rate": [0.05, 0.1],
-        "subsample": [0.8, 1.0],
-        "colsample_bytree": [0.8, 1.0]
-    }
+def train_lightgbm(X_train: np.ndarray, y_train: np.ndarray, X_test: np.ndarray, y_test: np.ndarray) -> Dict:
+    """Train LightGBM with Optuna tuning."""
+    def objective(trial):
+        params = {
+            "n_estimators": trial.suggest_int("n_estimators", 50, 300),
+            "max_depth": trial.suggest_int("max_depth", 3, 10),
+            "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2, log=True),
+            "num_leaves": trial.suggest_int("num_leaves", 2, 64),
+            "random_state": RANDOM_STATE,
+            "verbosity": -1
+        }
+        clf = LGBMClassifier(**params)
+        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+        return cross_val_score(clf, X_train, y_train, cv=cv, scoring='accuracy').mean()
 
-    base_model = XGBClassifier(
-        objective="multi:softprob",
-        num_class=3,
-        eval_metric="mlogloss",
-        random_state=42,
-        n_jobs=-1,
-        use_label_encoder=False
-    )
+    study = optuna.create_study(direction="maximize")
+    study.optimize(objective, n_trials=20)
+    
+    best_clf = LGBMClassifier(**study.best_params, random_state=RANDOM_STATE, verbosity=-1)
+    best_clf.fit(X_train, y_train)
+    
+    metrics = evaluate_model(best_clf, X_test, y_test, model_name="LightGBM")
+    return {"model": best_clf, "best_params": study.best_params, "metrics": metrics}
 
-    cv = StratifiedKFold(
-        n_splits=5,
-        shuffle=True,
-        random_state=42
-    )
+def train_catboost(X_train: np.ndarray, y_train: np.ndarray, X_test: np.ndarray, y_test: np.ndarray) -> Dict:
+    """Train CatBoost with Optuna tuning."""
+    def objective(trial):
+        params = {
+            "iterations": trial.suggest_int("iterations", 50, 300),
+            "depth": trial.suggest_int("depth", 3, 8),
+            "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.2, log=True),
+            "random_seed": RANDOM_STATE,
+            "verbose": False,
+            "allow_writing_files": False
+        }
+        clf = CatBoostClassifier(**params)
+        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+        return cross_val_score(clf, X_train, y_train, cv=cv, scoring='accuracy').mean()
 
-    grid_search = GridSearchCV(
-        estimator=base_model,
-        param_grid=param_grid,
-        scoring="recall_weighted",
-        cv=cv,
-        n_jobs=-1,
-        verbose=0
-    )
-
-    grid_search.fit(X_train, y_train)
-
-    best_model = grid_search.best_estimator_
-
-    metrics = evaluate_model(
-        model=best_model,
-        X_test=X_test,
-        y_test=y_test,
-        model_name="XGBoost"
-    )
-
-    feature_importance = best_model.feature_importances_
-
-    return {
-        "model": best_model,
-        "best_params": grid_search.best_params_,
-        "metrics": metrics,
-        "feature_importance": feature_importance
-    }
+    study = optuna.create_study(direction="maximize")
+    study.optimize(objective, n_trials=20)
+    
+    best_clf = CatBoostClassifier(**study.best_params, random_seed=RANDOM_STATE, verbose=False, allow_writing_files=False)
+    best_clf.fit(X_train, y_train)
+    
+    metrics = evaluate_model(best_clf, X_test, y_test, model_name="CatBoost")
+    return {"model": best_clf, "best_params": study.best_params, "metrics": metrics}

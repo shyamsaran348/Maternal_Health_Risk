@@ -1,163 +1,92 @@
-# src/stacking_ensemble.py
-
 import numpy as np
-from typing import Dict, List
-
+from typing import List, Dict
+from sklearn.base import BaseEstimator, ClassifierMixin, clone
 from sklearn.linear_model import LogisticRegression
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.model_selection import StratifiedKFold
-
 from src.metrics import evaluate_model
+from src.config import RANDOM_STATE
 
-
-def get_model_proba(model, X: np.ndarray, is_neural_net: bool = False) -> np.ndarray:
+class CalibratedStackedEnsemble(BaseEstimator, ClassifierMixin):
     """
-    Get class probability predictions from a model.
+    Model 2.0 Stacking Architecture:
+    1. Calibrates base learners using Platt Scaling (Sigmoid).
+    2. Uses a Meta-learner (Logistic Regression) to aggregate calibrated probabilities.
     """
-    if is_neural_net:
-        return model.predict(X, verbose=0)
-    return model.predict_proba(X)
+    def __init__(self, base_models=None, is_neural_net=None, meta_learner=None):
+        self.base_models = base_models
+        self.is_neural_net = is_neural_net
+        self.meta_learner = meta_learner
+        self.calibrated_models_ = []
+        self.meta_learner_ = None
+        self.classes_ = None
 
-
-def generate_oof_predictions(
-    models: List,
-    X: np.ndarray,
-    y: np.ndarray,
-    is_neural_net: List[bool],
-    n_splits: int = 5
-) -> np.ndarray:
-    """
-    Generate out-of-fold predictions for stacking.
-
-    Returns
-    -------
-    np.ndarray
-        OOF probability features.
-    """
-
-    # 🔒 Ensure positional indexing
-    y = np.asarray(y)
-
-    skf = StratifiedKFold(
-        n_splits=n_splits,
-        shuffle=True,
-        random_state=42
-    )
-
-    n_classes = len(np.unique(y))
-    oof_preds = np.zeros((X.shape[0], len(models) * n_classes))
-
-    for fold, (train_idx, val_idx) in enumerate(skf.split(X, y)):
-        X_train_fold, X_val_fold = X[train_idx], X[val_idx]
-        y_train_fold = y[train_idx]
-
-        for i, model in enumerate(models):
-
-            # 🔒 CASE 1: Neural network (MLP) — DO NOT CLONE
-            if is_neural_net[i]:
-                probs = get_model_proba(
-                    model,
-                    X_val_fold,
-                    is_neural_net=True
-                )
-
-            # 🔒 CASE 2: Sklearn models — CLONE + RETRAIN
+    def fit(self, X, y):
+        """Fit each base model and apply calibration, then train meta-learner."""
+        self.classes_ = np.unique(y)
+        self.calibrated_models_ = []
+        
+        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+        
+        # 1. Fit & Calibrate Base Models
+        for i, model in enumerate(self.base_models):
+            if self.is_neural_net[i]:
+                # Keras models cannot be cloned via sklearn.base.clone
+                # We use them directly (assume they are ready to fit or already handled)
+                m = model 
+                m.fit(X, y)
+                self.calibrated_models_.append(m)
             else:
-                model_clone = model.__class__(**model.get_params())
-                model_clone.fit(X_train_fold, y_train_fold)
+                calibrated = CalibratedClassifierCV(clone(model), method='sigmoid', cv=cv)
+                calibrated.fit(X, y)
+                self.calibrated_models_.append(calibrated)
 
-                probs = get_model_proba(
-                    model_clone,
-                    X_val_fold,
-                    is_neural_net=False
-                )
+        # 2. Train Meta-learner
+        self.meta_learner_ = self.meta_learner or LogisticRegression(random_state=RANDOM_STATE, max_iter=1000)
+        meta_X = self._get_meta_features(X)
+        self.meta_learner_.fit(meta_X, y)
+        
+        return self
 
-            start = i * n_classes
-            end = start + n_classes
-            oof_preds[val_idx, start:end] = probs
+    def _get_meta_features(self, X):
+        """Generate probabilities from base models as features for meta-learner."""
+        meta_features = []
+        for i, model in enumerate(self.calibrated_models_):
+            if self.is_neural_net[i]:
+                probs = model.predict(X, verbose=0) if hasattr(model, 'predict') else model(X)
+            else:
+                probs = model.predict_proba(X)
+            meta_features.append(probs)
+        return np.hstack(meta_features)
 
-    return oof_preds
+    def predict_proba(self, X):
+        """Full stacking prediction (Probability)."""
+        meta_X = self._get_meta_features(X)
+        return self.meta_learner_.predict_proba(meta_X)
 
+    def predict(self, X):
+        probs = self.predict_proba(X)
+        return np.argmax(probs, axis=1)
 
-
-def generate_test_predictions(
-    models: List,
+def train_calibrated_stack(
+    base_results: List[Dict],
     X_train: np.ndarray,
     y_train: np.ndarray,
     X_test: np.ndarray,
-    is_neural_net: List[bool]
-) -> np.ndarray:
-    """
-    Train base models on full training data and predict probabilities on test set.
-    """
-    n_classes = len(np.unique(y_train))
-    test_preds = np.zeros((X_test.shape[0], len(models) * n_classes))
-
-    for i, model in enumerate(models):
-        model.fit(X_train, y_train)
-
-        probs = get_model_proba(
-            model,
-            X_test,
-            is_neural_net=is_neural_net[i]
-        )
-
-        start = i * n_classes
-        end = start + n_classes
-        test_preds[:, start:end] = probs
-
-    return test_preds
-
-
-def train_stacking_ensemble(
-    base_models: List,
-    X_train: np.ndarray,
-    y_train: np.ndarray,
-    X_test: np.ndarray,
-    y_test: np.ndarray,
-    is_neural_net: List[bool]
+    y_test: np.ndarray
 ) -> Dict:
     """
-    Train and evaluate Hybrid Stacking Ensemble.
-
-    Returns
-    -------
-    dict
-        Stacking model and metrics.
+    Helper to initialize and train the calibrated stack.
     """
-    # Level 1: OOF predictions
-    oof_train = generate_oof_predictions(
-        models=base_models,
-        X=X_train,
-        y=y_train,
-        is_neural_net=is_neural_net
-    )
-
-    # Level 1: Test predictions
-    test_meta_features = generate_test_predictions(
-        models=base_models,
-        X_train=X_train,
-        y_train=y_train,
-        X_test=X_test,
-        is_neural_net=is_neural_net
-    )
-
-    # Level 2: Meta-model
-    meta_model = LogisticRegression(
-        max_iter=1000,
-        class_weight="balanced",
-        random_state=42
-    )
-
-    meta_model.fit(oof_train, y_train)
-
-    metrics = evaluate_model(
-        model=meta_model,
-        X_test=test_meta_features,
-        y_test=y_test,
-        model_name="Hybrid Stacking Ensemble"
-    )
-
+    models = [res["model"] for res in base_results]
+    is_nn = [res.get("is_nn", False) for res in base_results]
+    
+    stack = CalibratedStackedEnsemble(base_models=models, is_neural_net=is_nn)
+    stack.fit(X_train, y_train)
+    
+    metrics = evaluate_model(stack, X_test, y_test, model_name="Calibrated Stacked Ensemble")
+    
     return {
-        "meta_model": meta_model,
+        "model": stack,
         "metrics": metrics
     }

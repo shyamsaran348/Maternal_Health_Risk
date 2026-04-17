@@ -1,0 +1,17 @@
+{
+    "mcnemar_p": 1.0,
+    "m1_full_acc": 0.8522167487684729,
+    "m2_full_acc": 0.8571428571428571,
+    "m2_sel_acc": 0.9182389937106918,
+    "m2_coverage": 0.7832512315270936,
+    "m2_abstention": 0.21674876847290636,
+    "clinical_simulation": {
+        "n_total": 100,
+        "auto_decided": 78,
+        "deferred": 22,
+        "hr_cases": 27,
+        "missed_m1": 0,
+        "missed_m2_full": 0,
+        "missed_m2_selective": 0
+    }
+}

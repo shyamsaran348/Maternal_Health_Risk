@@ -1,0 +1,204 @@
+True_Label,Prediction_Set,Set_Size,Covered
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Mid,"{Low, Mid}",2,True
+Low,{Low},1,True
+Low,{Low},1,True
+High,"{Mid, High}",2,True
+Low,{Low},1,True
+Mid,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+Low,"{Low, Mid}",2,True
+High,{High},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+High,{High},1,True
+Low,{Low},1,True
+Low,"{Low, Mid}",2,True
+Low,{Mid},1,False
+High,{High},1,True
+High,{High},1,True
+Mid,"{Low, Mid}",2,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+High,{High},1,True
+Low,{Mid},1,False
+Low,{Low},1,True
+Mid,"{Mid, High}",2,True
+Low,{Mid},1,False
+High,"{Mid, High}",2,True
+High,{High},1,True
+Low,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+High,{High},1,True
+Low,{Low},1,True
+Mid,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,"{Low, Mid}",2,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Mid,{Low},1,False
+Mid,"{Low, Mid}",2,True
+High,{Low},1,False
+Low,{Low},1,True
+Mid,"{Mid, High}",2,True
+Low,{Low},1,True
+High,{High},1,True
+Mid,"{Mid, High}",2,True
+Low,"{Low, Mid, High}",3,True
+Low,{Low},1,True
+Mid,{Low},1,False
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+High,{High},1,True
+Low,{Low},1,True
+Mid,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+High,"{Mid, High}",2,True
+High,{High},1,True
+High,{High},1,True
+Mid,{Mid},1,True
+High,"{Low, High}",2,True
+Mid,{Low},1,False
+Low,{Low},1,True
+High,{High},1,True
+High,{High},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+High,"{Mid, High}",2,True
+Mid,{Mid},1,True
+High,{High},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+High,{High},1,True
+Mid,{Mid},1,True
+High,{High},1,True
+Low,"{Low, Mid, High}",3,True
+High,{High},1,True
+High,{High},1,True
+Mid,"{Mid, High}",2,True
+Low,"{Low, Mid}",2,True
+High,{High},1,True
+High,{High},1,True
+Mid,{Mid},1,True
+High,{High},1,True
+Low,"{Low, Mid}",2,True
+High,{High},1,True
+Mid,{Mid},1,True
+Mid,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+Mid,{Low},1,False
+Mid,{Low},1,False
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,"{Low, Mid}",2,True
+High,{High},1,True
+Mid,{Low},1,False
+Low,{Low},1,True
+High,{High},1,True
+High,{High},1,True
+High,"{Mid, High}",2,True
+Low,{Low},1,True
+High,{High},1,True
+High,{High},1,True
+High,{High},1,True
+High,"{Mid, High}",2,True
+High,{Low},1,False
+Low,{Low},1,True
+Low,{Low},1,True
+Mid,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,{Mid},1,False
+Low,{Low},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Low,{Mid},1,False
+Low,{Low},1,True
+High,{High},1,True
+Low,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+High,{High},1,True
+Mid,"{Low, Mid}",2,True
+High,"{Mid, High}",2,True
+Low,{Low},1,True
+Low,"{Low, Mid}",2,True
+Low,{Low},1,True
+Low,{Mid},1,False
+High,{High},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+High,{High},1,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+High,{High},1,True
+High,{High},1,True
+Low,{Low},1,True
+Low,"{Low, Mid}",2,True
+Mid,{Mid},1,True
+Mid,{Low},1,False
+High,{High},1,True
+High,"{Mid, High}",2,True
+High,{High},1,True
+Low,{Low},1,True
+High,{High},1,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Mid,"{Mid, High}",2,True
+Low,"{Low, Mid}",2,True
+High,{High},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+High,{High},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Mid,{Mid},1,True
+High,{High},1,True
+High,"{Mid, High}",2,True
+Mid,"{Low, Mid}",2,True
+High,{High},1,True
+Low,{Low},1,True
+High,{High},1,True
+Mid,"{Mid, High}",2,True
+Low,{Mid},1,False
+Mid,{Mid},1,True
+Low,{Low},1,True
+Mid,{Mid},1,True
+Low,{Low},1,True
+High,{High},1,True

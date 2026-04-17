@@ -1,0 +1,3 @@
+Evaluation Mode,Coverage,Accuracy,Avg Conformal Set Size
+Full Prediction (Standard),100%,N/A (see main results),1.21
+Selective (Reject Option),80.3%,90.18%,1.00 (singletons only)

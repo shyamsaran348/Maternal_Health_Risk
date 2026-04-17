@@ -22,7 +22,13 @@ FEATURE_COLUMNS = [
     "PulsePressure",
     "MAP",
     "FeverFlag",
-    "TachycardiaFlag"
+    "TachycardiaFlag",
+    "RiskIndex",
+    "Severe_BP",
+    "Critical_Glucose",
+    "BS_Squared",
+    "BS_Log",
+    "Metabolic_Interact"
 ]
 
 

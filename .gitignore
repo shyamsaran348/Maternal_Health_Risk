@@ -1,6 +1,7 @@
 # Virtual Environments
 .venv
 venv/
+venv_mac/
 env/
 __pycache__/
 *.pyc

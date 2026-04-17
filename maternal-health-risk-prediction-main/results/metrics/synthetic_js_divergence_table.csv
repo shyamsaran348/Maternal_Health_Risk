@@ -1,0 +1,7 @@
+Feature,JS Divergence,Status
+Age,0.0687,Good
+SystolicBP,0.0900,Good
+DiastolicBP,0.1276,Moderate
+BS,0.1002,Moderate
+BodyTemp,0.1063,Moderate
+HeartRate,0.0430,Excellent

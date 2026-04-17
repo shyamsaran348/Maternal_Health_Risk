@@ -1,0 +1,7 @@
+{
+  "committee_variance_correct": 0.0038062902467596287,
+  "committee_variance_mistakes": 0.012140249808840913,
+  "committee_variance_ratio": 3.189522874451351,
+  "conformal_setsize_correct": 1.1395348837209303,
+  "conformal_setsize_mistakes": 1.4193548387096775
+}

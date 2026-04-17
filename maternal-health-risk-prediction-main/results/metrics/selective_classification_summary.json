@@ -1,0 +1,15 @@
+{
+  "coverage": 81.77339901477832,
+  "selective_accuracy": 89.1566265060241,
+  "selective_hr_recall": 95.74468085106383,
+  "n_predicted": 166,
+  "n_abstained": 37,
+  "triage_counts": {
+    "SCHEDULED_FOLLOWUP": 73,
+    "ROUTINE_MONITORING": 69,
+    "EMERGENCY_ESCALATION": 15,
+    "EMERGENCY_REFERRAL": 46
+  },
+  "high_risk_in_abstained": 8,
+  "hr_escalated": 8
+}
